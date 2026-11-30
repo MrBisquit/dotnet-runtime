@@ -532,6 +532,42 @@ namespace System.Memory.Tests
             Assert.False(buffer.TryGet(ref start, out memory));
         }
 
+        [Fact]
+        public void TryGetReturnFalseAtEnd()
+        {
+            var arrayBuffer = new ReadOnlySequence<T>(new T[100]);
+            SequencePosition endPosition = arrayBuffer.End;
+
+            Assert.False(arrayBuffer.TryGet(ref endPosition, out ReadOnlyMemory<T> memory));
+            Assert.True(memory.IsEmpty);
+
+            endPosition = arrayBuffer.GetPosition(100);
+            Assert.False(arrayBuffer.TryGet(ref endPosition, out memory));
+            Assert.True(memory.IsEmpty);
+
+            var emptyBuffer = new ReadOnlySequence<T>.Empty;
+            endPosition = emptyBuffer.End;
+
+            Assert.False(emptyBuffer.TryGet(ref endPosition, out ReadOnlyMemory<T> memory));
+            Assert.True(memory.IsEmpty);
+
+            endPosition = emptyBuffer.Start;
+            Assert.False(emptyBuffer.TryGet(ref endPosition, out memory));
+            Assert.True(memory.IsEmpty);
+
+            var bufferSegment1 = new BufferSegment<T>(new T[100]);
+            BufferSegment<T> bufferSegment2 = bufferSegment1.Append(new T[100]);
+            var multiSegmentBuffer = new ReadOnlySequence<T>(bufferSegment1, 0, bufferSegment2, 100);
+
+            endPosition = multiSegmentBuffer.End;
+            Assert.False(multiSegmentBuffer.TryGet(ref endPosition, out memory));
+            Assert.True(memory.IsEmpty);
+
+            endPosition = multiSegmentBuffer.GetPosition(200);
+            Assert.False(multiSegmentBuffer.TryGet(ref endPosition, out memory));
+            Assert.True(memory.IsEmpty);
+        }
+
         #endregion
 
         #region Enumerable

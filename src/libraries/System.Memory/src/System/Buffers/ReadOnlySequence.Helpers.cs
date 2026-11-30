@@ -46,12 +46,24 @@ namespace System.Buffers
                 else
                 {
                     memory = startSegment.Memory.Slice(startIndex, endIndex - startIndex);
+
+                    if(memory.IsEmpty)
+                    {
+                        memory = default;
+                        return false;
+                    }
                 }
             }
             else
             {
                 if (positionObject != endObject)
                     ThrowHelper.ThrowInvalidOperationException_EndPositionNotReached();
+
+                if (endIndex - startIndex == 0)
+                {
+                    memory = default;
+                    return false;
+                }
 
                 if (type == SequenceType.Array)
                 {
